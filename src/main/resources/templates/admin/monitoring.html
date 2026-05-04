@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Monitoring · Admin')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container flex-grow-1 py-4">
+	<div class="d-flex justify-content-between align-items-center mb-3">
+		<h1 class="h3 mb-0">System monitoring</h1>
+		<a class="btn btn-outline-secondary" th:href="@{/admin}">Back</a>
+	</div>
+	<p class="text-muted">Spring Boot Actuator endpoints (requires admin session).</p>
+	<div class="row g-3">
+		<div class="col-md-6">
+			<div class="card p-3 h-100">
+				<h2 class="h6">Health</h2>
+				<iframe class="w-100 border rounded" style="height:220px" th:src="@{/actuator/health}"></iframe>
+			</div>
+		</div>
+		<div class="col-md-6">
+			<div class="card p-3 h-100">
+				<h2 class="h6">Info</h2>
+				<iframe class="w-100 border rounded" style="height:220px" th:src="@{/actuator/info}"></iframe>
+			</div>
+		</div>
+		<div class="col-12">
+			<div class="card p-3">
+				<h2 class="h6 mb-2">Metrics snapshot</h2>
+				<ul class="mb-0">
+					<li><a th:href="@{/actuator/metrics}">All metrics</a></li>
+					<li><a th:href="@{/actuator/metrics/jvm.memory.used}">JVM memory used</a></li>
+					<li><a th:href="@{/actuator/metrics/http.server.requests}">HTTP server requests</a></li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

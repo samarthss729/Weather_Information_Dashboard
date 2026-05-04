@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard · Weather Information Dashboard')}"></head>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+	  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container flex-grow-1 py-4">
+	<div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+		<span th:text="${msg}"></span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+	</div>
+	<div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+		<span th:text="${error}"></span>
+		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+	</div>
+
+	<div th:if="${hasLocations == false}" class="card p-5 text-center">
+		<h2 class="h4 mb-2">Add your first location</h2>
+		<p class="text-muted mb-4">Search for a city below to start tracking weather on your dashboard.</p>
+		<form class="row g-2 justify-content-center" th:action="@{/dashboard/search-add}" method="post">
+			<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+			<div class="col-md-6">
+				<input class="form-control form-control-lg" name="q" placeholder="e.g. Tokyo" required/>
+			</div>
+			<div class="col-auto">
+				<button class="btn btn-primary btn-lg" type="submit">Search &amp; add</button>
+			</div>
+		</form>
+	</div>
+
+	<div th:if="${hasLocations}">
+		<div class="row g-4">
+			<div class="col-lg-8">
+				<div class="weather-hero p-4 p-md-5 mb-4">
+					<div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+						<div>
+							<p class="text-white-50 mb-1 small text-uppercase">Current weather</p>
+							<h1 class="display-6 fw-bold mb-0" th:text="${activeLabel}">City</h1>
+							<p class="mb-0 mt-2 small text-white-50" th:text="${current.dataSource()}">Source</p>
+							<p class="mb-0 small" th:if="${current.fromAdminOverride()}">
+								<span class="badge bg-warning text-dark">Admin-corrected snapshot</span>
+							</p>
+						</div>
+						<img class="weather-icon-lg" alt=""
+							 th:src="@{'https://openweathermap.org/img/wn/' + ${current.iconCode()} + '@2x.png'}"/>
+					</div>
+					<div class="row row-cols-2 row-cols-md-4 g-3 mt-4">
+						<div>
+							<p class="text-white-50 small mb-0">Temperature</p>
+							<p class="fs-3 fw-semibold mb-0">
+								<span th:text="${#numbers.formatDecimal(current.temperatureC(), 1, 1)}">12</span>°C
+							</p>
+						</div>
+						<div>
+							<p class="text-white-50 small mb-0">Condition</p>
+							<p class="fs-5 fw-semibold mb-0" th:text="${current.conditionMain()}">Clear</p>
+						</div>
+						<div>
+							<p class="text-white-50 small mb-0">Wind</p>
+							<p class="fs-5 fw-semibold mb-0">
+								<span th:text="${#numbers.formatDecimal(current.windSpeedMs(), 1, 1)}">3</span> m/s
+							</p>
+						</div>
+						<div>
+							<p class="text-white-50 small mb-0">Humidity</p>
+							<p class="fs-5 fw-semibold mb-0" th:text="${current.humidityPercent()}">55</p>
+						</div>
+						<div class="col-12 col-md-4">
+							<p class="text-white-50 small mb-0">Visibility</p>
+							<p class="fs-5 fw-semibold mb-0">
+								<span th:text="${#numbers.formatDecimal(current.visibilityKm(), 1, 1)}">10</span> km
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<div class="card p-3 mb-4">
+					<h2 class="h5 mb-3">Search &amp; add location</h2>
+					<form class="row g-2 align-items-end" th:action="@{/dashboard/search-add}" method="post">
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+						<div class="col-md-6">
+							<label class="form-label small text-muted">City search</label>
+							<input class="form-control" name="q" placeholder="City or City,Country code" required/>
+						</div>
+						<div class="col-md-3">
+							<button class="btn btn-primary w-100" type="submit">Add location</button>
+						</div>
+						<div class="col-md-3">
+							<a class="btn btn-outline-secondary w-100" th:href="@{/dashboard(view=${activeQuery})}">Refresh view</a>
+						</div>
+					</form>
+				</div>
+
+				<div class="card p-3 mb-4">
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<h2 class="h5 mb-0">7-day outlook</h2>
+					</div>
+					<div class="forecast-strip">
+						<div class="border rounded-3 p-2 text-center bg-light" th:each="d : ${forecast}">
+							<p class="small text-muted mb-1" th:text="${d.dateLabel()}">Mon</p>
+							<img th:src="@{'https://openweathermap.org/img/wn/' + ${d.iconCode()} + '@2x.png'}" alt=""
+								 style="width:48px;height:48px;"/>
+							<p class="fw-semibold mb-0" th:text="${d.conditionMain()}">Clear</p>
+							<p class="small mb-0">
+								<span th:text="${#numbers.formatDecimal(d.tempMaxC(), 0, 0)}">18</span>° /
+								<span th:text="${#numbers.formatDecimal(d.tempMinC(), 0, 0)}">10</span>°
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<div class="card p-3 mb-4">
+					<h2 class="h5 mb-3">Weather maps</h2>
+					<div class="btn-group flex-wrap mb-2" role="group" aria-label="Map layers">
+						<button type="button" class="btn btn-outline-primary btn-sm active" data-layer="none">Base</button>
+						<button type="button" class="btn btn-outline-primary btn-sm" data-layer="precipitation"
+								th:disabled="${!mapTilesEnabled}">Precipitation</button>
+						<button type="button" class="btn btn-outline-primary btn-sm" data-layer="temp_new"
+								th:disabled="${!mapTilesEnabled}">Temperature</button>
+						<button type="button" class="btn btn-outline-primary btn-sm" data-layer="wind_new"
+								th:disabled="${!mapTilesEnabled}">Wind</button>
+						<button type="button" class="btn btn-outline-primary btn-sm" data-layer="clouds_new"
+								th:disabled="${!mapTilesEnabled}">Clouds</button>
+					</div>
+					<div id="weather-map" class="border"></div>
+				</div>
+
+				<div class="card p-3">
+					<h2 class="h5 mb-3">Alerts &amp; notifications</h2>
+					<div th:if="${#lists.isEmpty(alerts)}" class="text-muted small">No active alerts for this location.</div>
+					<div th:each="a : ${alerts}" class="alert alert-soft mb-2">
+						<div class="d-flex justify-content-between">
+							<strong th:text="${a.title}">Title</strong>
+							<span class="badge bg-secondary" th:text="${a.severity}">INFO</span>
+						</div>
+						<p class="mb-0 small mt-1" th:text="${a.description}">Body</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-4">
+				<div class="card p-3 mb-3">
+					<h2 class="h6 text-uppercase text-muted">Profile</h2>
+					<p class="mb-1"><strong th:text="${user.username}">user</strong></p>
+					<p class="small text-muted mb-3" th:text="${user.email}">email</p>
+					<form th:action="@{/dashboard/profile/email}" method="post" class="mb-3">
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+						<label class="form-label small">Update email</label>
+						<input class="form-control form-control-sm mb-2" name="email" type="email" th:value="${user.email}"
+							   required/>
+						<button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+					</form>
+					<form th:action="@{/logout}" method="post">
+						<button class="btn btn-sm btn-danger" type="submit">Logout</button>
+					</form>
+				</div>
+
+				<div class="card p-3">
+					<h2 class="h6 text-uppercase text-muted">Saved locations</h2>
+					<ul class="list-group list-group-flush">
+						<li class="list-group-item px-0 d-flex justify-content-between align-items-center"
+							th:each="loc : ${locations}">
+							<div>
+								<a class="fw-semibold"
+								   th:href="@{/dashboard(loc=${loc.id})}"
+								   th:text="${loc.displayName}">City</a>
+								<span class="badge bg-primary ms-1" th:if="${loc.defaultLocation}">Default</span>
+							</div>
+							<div class="btn-group btn-group-sm">
+								<form th:action="@{/dashboard/set-default}" method="post" th:if="${!loc.defaultLocation}">
+									<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+									<input type="hidden" name="locationId" th:value="${loc.id}"/>
+									<button class="btn btn-outline-secondary" type="submit" title="Make default">★</button>
+								</form>
+								<form th:action="@{/dashboard/remove-location}" method="post"
+									  onsubmit="return confirm('Remove this location?');">
+									<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+									<input type="hidden" name="locationId" th:value="${loc.id}"/>
+									<button class="btn btn-outline-danger" type="submit">✕</button>
+								</form>
+							</div>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<th:block th:if="${hasLocations}">
+	<script th:inline="javascript">
+		const lat = /*[[${current.latitude()}]]*/ 51.5;
+		const lon = /*[[${current.longitude()}]]*/ -0.12;
+		const mapEnabled = /*[[${mapTilesEnabled}]]*/ false;
+		const appId = /*[[${mapAppId}]]*/ '';
+
+		const map = L.map('weather-map').setView([lat, lon], mapEnabled ? 6 : 4);
+		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			maxZoom: 19,
+			attribution: '&copy; OpenStreetMap'
+		}).addTo(map);
+
+		let activeOverlay = null;
+
+		function setLayer(code) {
+			if (activeOverlay) {
+				map.removeLayer(activeOverlay);
+				activeOverlay = null;
+			}
+			document.querySelectorAll('[data-layer]').forEach(b => b.classList.remove('active'));
+			const btn = document.querySelector(`[data-layer="${code}"]`);
+			if (btn) btn.classList.add('active');
+			if (!mapEnabled || code === 'none') return;
+			activeOverlay = L.tileLayer(
+					`https://tile.openweathermap.org/map/${code}/{z}/{x}/{y}.png?appid=${appId}`,
+					{maxZoom: 19, opacity: 0.75, attribution: 'OpenWeatherMap'}
+			).addTo(map);
+		}
+
+		document.querySelectorAll('[data-layer]').forEach(btn => {
+			btn.addEventListener('click', () => setLayer(btn.getAttribute('data-layer')));
+		});
+	</script>
+</th:block>
+</body>
+</html>

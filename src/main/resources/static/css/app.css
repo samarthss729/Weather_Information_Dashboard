@@ -1,0 +1,57 @@
+:root {
+	--brand-900: #0b3d6d;
+	--brand-700: #125ea7;
+	--brand-500: #1e88e5;
+	--surface: #f4f7fb;
+	--card-shadow: 0 8px 24px rgba(11, 61, 109, 0.08);
+}
+
+body {
+	font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+	background: var(--surface);
+	color: #1a2b3c;
+}
+
+.bg-primary {
+	background: linear-gradient(120deg, var(--brand-900), var(--brand-700)) !important;
+}
+
+.card {
+	border: none;
+	border-radius: 1rem;
+	box-shadow: var(--card-shadow);
+}
+
+.weather-hero {
+	border-radius: 1.25rem;
+	background: linear-gradient(135deg, #0b3d6d 0%, #1e88e5 60%, #64b5f6 100%);
+	color: #fff;
+}
+
+.weather-icon-lg {
+	width: 96px;
+	height: 96px;
+	filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+}
+
+.forecast-strip {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: 0.75rem;
+}
+
+#weather-map {
+	height: 360px;
+	border-radius: 1rem;
+}
+
+.alert-soft {
+	background: #fff8e6;
+	border-left: 4px solid #ffb300;
+}
+
+@media (max-width: 576px) {
+	.weather-hero h1 {
+		font-size: 1.5rem;
+	}
+}

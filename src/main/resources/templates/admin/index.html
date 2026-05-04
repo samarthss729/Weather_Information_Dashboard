@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin · Weather Information Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container flex-grow-1 py-4">
+	<h1 class="h3 mb-4">Administration</h1>
+	<div class="row g-3">
+		<div class="col-md-4">
+			<a class="card p-4 h-100 text-decoration-none text-dark" th:href="@{/admin/users}">
+				<h2 class="h5">Manage users</h2>
+				<p class="small text-muted mb-0">View, edit roles, reset passwords, and remove accounts.</p>
+			</a>
+		</div>
+		<div class="col-md-4">
+			<a class="card p-4 h-100 text-decoration-none text-dark" th:href="@{/admin/weather/sources}">
+				<h2 class="h5">Data sources</h2>
+				<p class="small text-muted mb-0">Catalog external providers used for weather information.</p>
+			</a>
+		</div>
+		<div class="col-md-4">
+			<a class="card p-4 h-100 text-decoration-none text-dark" th:href="@{/admin/weather/override}">
+				<h2 class="h5">Manual weather data</h2>
+				<p class="small text-muted mb-0">Correct or publish snapshot values for a city key.</p>
+			</a>
+		</div>
+		<div class="col-md-4">
+			<a class="card p-4 h-100 text-decoration-none text-dark" th:href="@{/admin/alerts}">
+				<h2 class="h5">Alerts</h2>
+				<p class="small text-muted mb-0">Create global or city-scoped advisories.</p>
+			</a>
+		</div>
+		<div class="col-md-4">
+			<a class="card p-4 h-100 text-decoration-none text-dark" th:href="@{/admin/monitoring}">
+				<h2 class="h5">System monitoring</h2>
+				<p class="small text-muted mb-0">Actuator health, metrics, and runtime checks.</p>
+			</a>
+		</div>
+		<div class="col-md-4">
+			<a class="card p-4 h-100 text-decoration-none text-dark" th:href="@{/admin/logs}">
+				<h2 class="h5">Error &amp; event logs</h2>
+				<p class="small text-muted mb-0">Recent ingestion and application events.</p>
+			</a>
+		</div>
+		<div class="col-md-4">
+			<a class="card p-4 h-100 text-decoration-none text-dark" th:href="@{/admin/reports}">
+				<h2 class="h5">Reports</h2>
+				<p class="small text-muted mb-0">Popular locations and most active users.</p>
+			</a>
+		</div>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

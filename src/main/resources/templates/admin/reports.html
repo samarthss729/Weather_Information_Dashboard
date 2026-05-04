@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports · Admin')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container flex-grow-1 py-4">
+	<div class="d-flex justify-content-between align-items-center mb-3">
+		<h1 class="h3 mb-0">Usage reports</h1>
+		<a class="btn btn-outline-secondary" th:href="@{/admin}">Back</a>
+	</div>
+	<div class="row g-4">
+		<div class="col-md-6">
+			<div class="card p-3">
+				<h2 class="h6 text-uppercase text-muted">Most accessed locations</h2>
+				<table class="table table-sm mb-0">
+					<thead>
+					<tr>
+						<th>City</th>
+						<th class="text-end">Views</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="c : ${topCities}">
+						<td th:text="${c.city}">City</td>
+						<td class="text-end" th:text="${c.cnt}">0</td>
+					</tr>
+					<tr th:if="${#lists.isEmpty(topCities)}">
+						<td colspan="2" class="text-muted small">No data yet.</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div class="col-md-6">
+			<div class="card p-3">
+				<h2 class="h6 text-uppercase text-muted">Most active users</h2>
+				<table class="table table-sm mb-0">
+					<thead>
+					<tr>
+						<th>Username</th>
+						<th class="text-end">Views</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="u : ${topUsers}">
+						<td th:text="${u.username}">user</td>
+						<td class="text-end" th:text="${u.cnt}">0</td>
+					</tr>
+					<tr th:if="${#lists.isEmpty(topUsers)}">
+						<td colspan="2" class="text-muted small">No data yet.</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
